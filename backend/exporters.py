@@ -1,7 +1,11 @@
 import io
+from pathlib import Path
 
 from docx import Document
 from fpdf import FPDF
+
+
+FONT_PATH = Path(__file__).resolve().parent / "fonts" / "DejaVuSans.ttf"
 
 
 def to_txt(summary: str) -> tuple[bytes, str, str]:
@@ -25,9 +29,10 @@ def to_docx(summary: str) -> tuple[bytes, str, str]:
 def to_pdf(summary: str) -> tuple[bytes, str, str]:
     pdf = FPDF()
     pdf.add_page()
-    pdf.set_font("Helvetica", size=12)
+    pdf.add_font("DejaVu", "", str(FONT_PATH))
+    pdf.set_font("DejaVu", size=12)
     pdf.multi_cell(0, 8, summary)
-    data = pdf.output(dest="S").encode("latin-1")
+    data = bytes(pdf.output())
     return data, "application/pdf", "summary.pdf"
 
 
