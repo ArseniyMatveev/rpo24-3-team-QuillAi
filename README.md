@@ -42,7 +42,9 @@
 | POST | `/api/summarize` | Загрузить файл, получить конспект |
 | GET | `/api/summaries` | Список всех конспектов |
 | GET | `/api/summaries/{id}` | Один конспект по id |
-| GET | `/api/summaries/{id}/download?format=txt\|docx\|pdf` | Скачать конспект в нужном формате |
+| GET | `/api/summaries/{id}/download?format=txt` | Скачать конспект в TXT |
+| GET | `/api/summaries/{id}/download?format=docx` | Скачать конспект в DOCX |
+| GET | `/api/summaries/{id}/download?format=pdf` | Скачать конспект в PDF |
 | GET | `/api/model-check` | Проверка связи с Ollama |
 
 ## Ограничения и ошибки
@@ -66,5 +68,63 @@
 
 - Скачать Ollama: https://ollama.com
 - Скачать модель:
-  ```bash
-  ollama pull qwen2.5:3b
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+### 2. Создать виртуальное окружение и установить зависимости
+
+```bash
+python -m venv venv
+source venv/bin/activate.fish      # для fish
+# или: source venv/bin/activate    # для bash/zsh
+# или: venv\Scripts\activate       # для Windows cmd
+pip install -r requirements.txt
+```
+
+### 3. Запустить сервер из корня проекта
+
+```bash
+uvicorn backend.main:app --reload
+```
+
+Важно: запускать именно из корня репозитория (там, где лежат `backend/`, `frontend/`), иначе импорт `from backend import ...` не сработает.
+
+### 4. Открыть в браузере
+
+- Главная страница с формой: http://127.0.0.1:8000
+- Документация API (Swagger): http://127.0.0.1:8000/docs
+- Проверка связи с моделью: http://127.0.0.1:8000/api/model-check
+- Список конспектов: http://127.0.0.1:8000/api/summaries
+
+## Структура репозитория
+
+```
+backend/
+  __init__.py     пакет Python
+  main.py         API: эндпоинты и связка слоёв
+  extract.py      извлечение текста из DOCX/PDF/TXT
+  llm.py          создание конспекта + запрос к Ollama
+  storage.py      хранение конспектов в SQLite
+  exporters.py    экспорт конспекта в TXT/DOCX/PDF
+  fonts/
+    DejaVuSans.ttf   шрифт с поддержкой кириллицы для PDF
+frontend/
+  templates/
+    index.html    форма загрузки файла
+docs/             паспорт проекта, устав, требования, диаграммы
+quillai.db        база данных SQLite (создаётся при первом запуске, в .gitignore)
+requirements.txt  зависимости Python
+.gitignore        что не попадает в репозиторий
+```
+
+## Что пока в работе
+
+- Frontend: страница показывает сырой JSON после загрузки; красивый интерфейс в разработке.
+- Валидация «качества» конспекта (сохранение ключевых тезисов не менее 90%) — ручная проверка на тестовом наборе.
+- Автотесты (pytest) для эндпоинтов.
+
+## Статус
+
+Бекенд работает от начала до конца: загрузка файла (TXT/DOCX/PDF) → извлечение текста → вызов локальной модели Qwen2.5:3B через Ollama → сохранение в SQLite → скачивание конспекта в TXT/DOCX/PDF. Добавлены валидация загрузки, ограничения по размеру и длине текста, таймаут и понятные ошибки.
