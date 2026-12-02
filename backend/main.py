@@ -4,6 +4,8 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
 
 from backend import extract, llm, storage
+from fastapi import Response
+from backend import exporters
 
 app = FastAPI(title="QuillAI — конспектирование документов")
 
@@ -84,3 +86,23 @@ def model_check():
     except llm.ModelError as e:
         raise HTTPException(status_code=503, detail=str(e))
     return {"model_answer": answer}
+
+@app.get("/api/summaries/{summary_id}/download")
+def download_summary(summary_id: int, format: str = "txt"):
+    record = storage.get(summary_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Конспект не найден.")
+
+    fmt = format.lower()
+    if fmt not in exporters.EXPORTERS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Неподдерживаемый формат: {fmt}. Разрешены: txt, docx, pdf.",
+        )
+
+    data, media_type, filename = exporters.EXPORTERS[fmt](record["summary"])
+    return Response(
+        content=data,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
