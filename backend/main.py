@@ -9,7 +9,9 @@ app = FastAPI(title="QuillAI — конспектирование докумен
 
 TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "frontend" / "templates" / "index.html"
 
-
+@app.on_event("startup")
+def _startup():
+    storage.init_db()
 @app.get("/", response_class=HTMLResponse)
 def index():
     with open(TEMPLATE_PATH, encoding="utf-8") as f:
