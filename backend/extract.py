@@ -1,6 +1,6 @@
 import io
 
-import fitz  # pymupdf
+import pymupdf
 from docx import Document
 
 
@@ -27,7 +27,7 @@ def _extract_docx(data: bytes) -> str:
 
 
 def _extract_pdf(data: bytes) -> str:
-    doc = fitz.open(stream=data, filetype="pdf")
+    doc = pymupdf.open(stream=data, filetype="pdf")
     pages = []
     for page in doc:
         pages.append(page.get_text("text"))
