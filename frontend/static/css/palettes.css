@@ -1,0 +1,170 @@
+/* =========================================================
+   QuillAI — visual palettes (Настройки → Внешний вид)
+   Each palette overrides the design tokens and the wave colors.
+   `data-palette` lives on <html>; `data-theme` stays in sync
+   (light/dark) for color-scheme and base tokens.
+   ========================================================= */
+
+/* ---------- Дневной: white, soft bluish-white waves ---------- */
+[data-palette="day"] {
+  color-scheme: light;
+
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #f5f8fd;
+  --surface-hover: #eef4fc;
+  --sidebar-bg: #f8fafd;
+  --topbar-bg: #ffffff;
+  --overlay: rgb(15 23 42 / 0.45);
+
+  --border: #e5eaf3;
+  --border-strong: #d3dbe9;
+  --border-focus: #4f83ff;
+
+  --text: #151b26;
+  --text-secondary: #4b5565;
+  --text-tertiary: #8a93a3;
+  --text-on-accent: #ffffff;
+
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-active: #1e40af;
+  --accent-soft: #eef3ff;
+  --accent-soft-strong: #dbe6ff;
+  --accent-border: #c9d8ff;
+
+  --success: #15803d;
+  --success-soft: #e8f6ee;
+  --success-border: #b9e3c9;
+  --danger: #d92d20;
+  --danger-soft: #fef1f0;
+  --danger-border: #f5cbc7;
+
+  --wave-a: #e9f1ff;
+  --wave-b: #dde9ff;
+  --wave-c: #f0f5ff;
+}
+
+/* ---------- Ночной: deep blue-graphite, cold blue waves ---------- */
+[data-palette="night"] {
+  color-scheme: dark;
+
+  --bg: #0c1320;
+  --surface: #141d2d;
+  --surface-raised: #182234;
+  --surface-muted: #1a2436;
+  --surface-hover: #1e2a3e;
+  --sidebar-bg: #101826;
+  --topbar-bg: #141d2d;
+  --overlay: rgb(0 0 0 / 0.6);
+
+  --border: #243248;
+  --border-strong: #33445f;
+  --border-focus: #7aa2ff;
+
+  --text: #eef3fb;
+  --text-secondary: #aab8cc;
+  --text-tertiary: #7d8da3;
+  --text-on-accent: #0b1220;
+
+  --accent: #6b94ff;
+  --accent-hover: #86a8ff;
+  --accent-active: #5a84f0;
+  --accent-soft: #17233f;
+  --accent-soft-strong: #1e2d52;
+  --accent-border: #2f4470;
+
+  --success: #5ec98f;
+  --success-soft: #132a1d;
+  --success-border: #275039;
+  --danger: #ff9b92;
+  --danger-soft: #2f1a18;
+  --danger-border: #5a2d29;
+
+  --wave-a: #15233b;
+  --wave-b: #1a2b47;
+  --wave-c: #203456;
+}
+
+/* ---------- Песочный: warm cream, beige-golden waves ---------- */
+[data-palette="sand"] {
+  color-scheme: light;
+
+  --bg: #faf5ea;
+  --surface: #fffdf7;
+  --surface-raised: #fffdf7;
+  --surface-muted: #f4ecdc;
+  --surface-hover: #efe6d3;
+  --sidebar-bg: #f7f0e1;
+  --topbar-bg: #fffdf7;
+  --overlay: rgb(60 42 18 / 0.4);
+
+  --border: #e9dfcb;
+  --border-strong: #d9cbb0;
+  --border-focus: #c08a3e;
+
+  --text: #2a2419;
+  --text-secondary: #6b5f4a;
+  --text-tertiary: #9a8d76;
+  --text-on-accent: #ffffff;
+
+  --accent: #9c5a1e;
+  --accent-hover: #854b16;
+  --accent-active: #6e3d10;
+  --accent-soft: #f7ead6;
+  --accent-soft-strong: #f0ddc0;
+  --accent-border: #e8cfa8;
+
+  --success: #4b7a3a;
+  --success-soft: #eef4e3;
+  --success-border: #cfe0b8;
+  --danger: #b4402f;
+  --danger-soft: #fbeee9;
+  --danger-border: #ecc7bf;
+
+  --wave-a: #f1e4c7;
+  --wave-b: #ecdcb9;
+  --wave-c: #f5ecd6;
+}
+
+/* ---------- Графитовый: dark graphite, muted green waves ---------- */
+[data-palette="graphite"] {
+  color-scheme: dark;
+
+  --bg: #161917;
+  --surface: #1d211e;
+  --surface-raised: #212622;
+  --surface-muted: #232825;
+  --surface-hover: #282e29;
+  --sidebar-bg: #191d1a;
+  --topbar-bg: #1d211e;
+  --overlay: rgb(0 0 0 / 0.62);
+
+  --border: #2b322c;
+  --border-strong: #3a423b;
+  --border-focus: #7fb08a;
+
+  --text: #edf1ec;
+  --text-secondary: #b0b8ae;
+  --text-tertiary: #828a80;
+  --text-on-accent: #0c130e;
+
+  --accent: #7fb08a;
+  --accent-hover: #93c29d;
+  --accent-active: #6a9a74;
+  --accent-soft: #1c2a20;
+  --accent-soft-strong: #243528;
+  --accent-border: #33483a;
+
+  --success: #7fb08a;
+  --success-soft: #182619;
+  --success-border: #2c4030;
+  --danger: #e59a90;
+  --danger-soft: #2b1d1a;
+  --danger-border: #4d302b;
+
+  --wave-a: #26332a;
+  --wave-b: #2b3a2f;
+  --wave-c: #304234;
+}

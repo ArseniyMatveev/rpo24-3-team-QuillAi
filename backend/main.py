@@ -2,6 +2,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend import extract, llm, storage
 from fastapi import Response
@@ -9,7 +10,9 @@ from backend import exporters
 
 app = FastAPI(title="QuillAI — конспектирование документов")
 
-TEMPLATE_PATH = Path(__file__).resolve().parent.parent / "frontend" / "templates" / "index.html"
+FRONTEND_PATH = Path(__file__).resolve().parent.parent / "frontend"
+TEMPLATE_PATH = FRONTEND_PATH / "templates" / "index.html"
+STATIC_PATH = FRONTEND_PATH / "static"
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 МБ
 MAX_TEXT_LENGTH = 20_000
@@ -106,3 +109,6 @@ def download_summary(summary_id: int, format: str = "txt"):
         media_type=media_type,
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+app.mount("/static", StaticFiles(directory=STATIC_PATH), name="static")

@@ -1,11 +1,154 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head><meta charset="utf-8"><title>QuillAI</title></head>
+<html lang="ru" data-theme="light" data-palette="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" id="theme-color-meta">
+  <meta name="description" content="QuillAI — локальное приложение для создания конспектов PDF, DOCX и TXT с помощью модели Qwen2.5:3B.">
+  <title>QuillAI — конспекты документов</title>
+
+  <script>
+    (function () {
+      var palettes = { day: 'light', night: 'dark', sand: 'light', graphite: 'dark' };
+      try {
+        var palette = localStorage.getItem('quillai-palette');
+        if (!palette || !palettes[palette]) {
+          // migrate the previous light/dark choice, otherwise default to the "day" palette
+          palette = localStorage.getItem('quillai-theme') === 'dark' ? 'night' : 'day';
+        }
+        document.documentElement.setAttribute('data-palette', palette);
+        document.documentElement.setAttribute('data-theme', palettes[palette]);
+      } catch (error) {
+        document.documentElement.setAttribute('data-palette', 'day');
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="stylesheet" href="/static/css/palettes.css">
+</head>
 <body>
-  <h1>QuillAI — конспектирование документов</h1>
-  <form action="/api/summarize" method="post" enctype="multipart/form-data">
-    <input type="file" name="file" required>
-    <button type="submit">Создать конспект</button>
-  </form>
+  <svg class="bg-waves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wave wave--3" d="M0 770 C 360 708 720 868 1080 788 C 1260 748 1360 796 1440 768 L1440 900 L0 900 Z"/>
+    <path class="wave wave--2" d="M0 660 C 320 570 640 760 960 660 C 1160 596 1320 700 1440 648 L1440 900 L0 900 Z"/>
+    <path class="wave wave--1" d="M0 520 C 240 440 480 640 720 560 C 960 480 1200 600 1440 520 L1440 900 L0 900 Z"/>
+  </svg>
+
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Боковая панель">
+      <div class="sidebar__header">
+        <a class="brand" href="#/" data-nav="home" aria-label="QuillAI — на главную">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19.5 4.5c-3.2.4-6.7 2.2-9.2 4.7-2.3 2.3-3.6 5.2-4.1 8.2 3-.5 5.9-1.8 8.2-4.1 2.5-2.5 4.3-6 4.7-9.2Z"/>
+              <path d="M4.5 19.5 13 11"/>
+            </svg>
+          </span>
+          <span class="brand__text">QuillAI</span>
+        </a>
+        <button type="button" class="icon-button sidebar__close" data-action="close-sidebar" aria-label="Закрыть меню">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" class="btn btn--primary sidebar__new" data-action="new-summary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        Новый конспект
+      </button>
+
+      <nav class="sidebar__nav" aria-label="Основная навигация">
+        <a class="nav-item" href="#/history" data-nav="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/>
+            <path d="M4 6h15M8 10h7M8 14h7"/>
+          </svg>
+          <span>Мои конспекты</span>
+        </a>
+        <a class="nav-item" href="#/settings" data-nav="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z"/>
+          </svg>
+          <span>Настройки</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="privacy-note">
+          <span class="privacy-note__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="10" width="14" height="10" rx="2"/>
+              <path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>
+            </svg>
+          </span>
+          <span class="privacy-note__text">Все данные обрабатываются локально на вашем устройстве</span>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop" data-action="close-sidebar"></div>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button type="button" class="icon-button topbar__menu" id="sidebar-toggle" data-action="toggle-sidebar" aria-label="Свернуть или открыть боковое меню" aria-expanded="true" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="topbar__right">
+          <button type="button" class="model-chip" id="model-chip" data-action="check-model" title="Проверить доступность локальной модели">
+            <span class="status-dot" id="model-dot" aria-hidden="true"></span>
+            <span class="model-chip__text" id="model-text">Qwen2.5:3B</span>
+            <span class="model-chip__hint" id="model-hint">· локально</span>
+          </button>
+
+          <button type="button" class="icon-button" id="theme-toggle" data-action="toggle-theme" aria-label="Тёмная тема">
+            <span id="theme-icon" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="icon-button" data-action="go-settings" aria-label="Настройки" title="Настройки">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.56 1.03Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main" tabindex="-1">
+        <div class="view" id="view">
+          <div class="boot-state" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Загружаем QuillAI…</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" class="visually-hidden" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" tabindex="-1">
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite" aria-atomic="false"></div>
+  <div class="visually-hidden" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">Для работы QuillAI нужен JavaScript. Включите его в настройках браузера и перезагрузите страницу.</div>
+  </noscript>
+
+  <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>
