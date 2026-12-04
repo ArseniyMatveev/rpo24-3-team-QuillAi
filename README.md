@@ -113,10 +113,11 @@ pip install -r requirements.txt
 
 ### Шаг 4. Открыть доступ из любой сети (туннель)
 
-Во **втором** окне терминала (сервер в первом продолжает работать):
+Во **втором** окне терминала (сервер в первом продолжает работать) запустите Cloudflare Tunnel. 
+У вас уже установлен `cloudflared`, поэтому используйте полный путь к нему:
 
 ```powershell
-ssh -T -R 80:localhost:8080 nokey@localhost.run
+& "C:\Program Files (x86)\cloudflared\cloudflared.exe" tunnel --url http://localhost:8080 --protocol http2
 ```
 
 При первом подключении SSH спросит `Are you sure you want to continue connecting?` — введите `yes`.
