@@ -6,6 +6,7 @@
 import * as api from './api.js';
 import { getState, update, subscribe, setPalette, MAX_FILE_SIZE } from './store.js';
 import { renderView, icon } from './views.js';
+import { DinoGame } from './dino.js';
 
 const viewEl = document.getElementById('view');
 const modelDotEl = document.getElementById('model-dot');
@@ -17,6 +18,8 @@ const fileInputEl = document.getElementById('file-input');
 const sidebarToggleEl = document.getElementById('sidebar-toggle');
 const appShellEl = document.querySelector('.app-shell');
 const toastRegionEl = document.getElementById('toast-region');
+
+let dinoGame = null;
 
 /* ---------- State bootstrap ---------- */
 
@@ -132,8 +135,15 @@ async function startSummarize() {
   const state = getState();
   if (!state.file || state.busy) return;
   update({ busy: true, error: null });
+
+  // Mini-game runs strictly while the request is in flight.
+  const dinoContainer = document.getElementById('dino-container');
+  if (dinoContainer && !dinoGame) dinoGame = new DinoGame(dinoContainer);
+  if (dinoGame) dinoGame.start();
+
   try {
     const record = await api.summarize(state.file);
+    if (dinoGame) dinoGame.stop();
     update({
       busy: false,
       summary: record,
@@ -145,6 +155,7 @@ async function startSummarize() {
     }
     loadHistory();
   } catch (error) {
+    if (dinoGame) dinoGame.stop();
     handleApiError(error, 'summarize');
   }
 }

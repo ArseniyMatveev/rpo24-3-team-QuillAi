@@ -235,6 +235,15 @@ function processingView(state) {
       <h1 class="processing__title">Обрабатываем документ…</h1>
       <p class="processing__hint">Извлекаем текст и создаём конспект локальной моделью Qwen2.5:3B.</p>
       <p class="processing__file">${escapeHtml(name)}</p>
+
+      <div class="dino" id="dino-container" hidden aria-hidden="true">
+        <div class="dino__head">
+          <span class="dino__title">Пока ждём — сыграйте</span>
+          <span class="dino__score">0</span>
+        </div>
+        <canvas class="dino__canvas" width="640" height="170" aria-label="Мини-игра «Динозаврик»"></canvas>
+        <p class="dino__hint">Прыжок — пробел, ↑ или тап по полю</p>
+      </div>
     </section>`;
 }
 
