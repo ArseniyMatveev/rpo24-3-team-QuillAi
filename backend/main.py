@@ -1,4 +1,6 @@
 from pathlib import Path
+import mimetypes
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import HTMLResponse
@@ -15,7 +17,7 @@ TEMPLATE_PATH = FRONTEND_PATH / "templates" / "index.html"
 STATIC_PATH = FRONTEND_PATH / "static"
 
 MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 МБ
-MAX_TEXT_LENGTH = 20_000
+MAX_TEXT_LENGTH = 12_000
 
 
 @app.on_event("startup")
@@ -64,8 +66,18 @@ async def summarize_file(file: UploadFile = File(...)):
     except llm.ModelError as e:
         raise HTTPException(status_code=503, detail=str(e))
 
-    record = storage.save(filename, summary)
-    record["truncated"] = truncated
+    original_mime = (
+        mimetypes.guess_type(filename)[0]
+        or file.content_type
+        or "application/octet-stream"
+    )
+    record = storage.save(
+        filename,
+        summary,
+        original=data,
+        original_mime=original_mime,
+        truncated=truncated,
+    )
     return record
 
 
@@ -82,6 +94,30 @@ def get_summary(summary_id: int):
     return record
 
 
+@app.get("/api/summaries/{summary_id}/original")
+def get_original(summary_id: int):
+    record = storage.get_original(summary_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Оригинал документа не сохранён.")
+
+    mime = (
+        record.get("original_mime")
+        or mimetypes.guess_type(record["filename"])[0]
+        or "application/octet-stream"
+    )
+    filename = Path(record["filename"]).name
+    disposition = f"inline; filename*=UTF-8''{quote(filename)}"
+
+    return Response(
+        content=record["original_blob"],
+        media_type=mime,
+        headers={
+            "Content-Disposition": disposition,
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 @app.get("/api/model-check")
 def model_check():
     try:
@@ -89,6 +125,7 @@ def model_check():
     except llm.ModelError as e:
         raise HTTPException(status_code=503, detail=str(e))
     return {"model_answer": answer}
+
 
 @app.get("/api/summaries/{summary_id}/download")
 def download_summary(summary_id: int, format: str = "txt"):
