@@ -405,10 +405,23 @@
   gap: 8px;
 }
 
+.page__head--summary {
+  gap: 12px;
+}
+
 .page__title {
   font-size: clamp(24px, 3vw, 30px);
   font-weight: 750;
   letter-spacing: -0.025em;
+  scroll-margin-top: calc(var(--topbar-height) + 16px);
+}
+
+.page__title:focus,
+.state__title:focus,
+.processing__title:focus,
+.boot-state__title:focus,
+.main:focus {
+  outline: none;
 }
 
 .page__subtitle {
@@ -621,17 +634,18 @@
 
 .doc-cell--doc {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 11px;
   min-width: 0;
 }
 
 .doc-name {
+  min-width: 0;
   font-size: 14.5px;
   font-weight: 550;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .doc-cell--date {
@@ -738,7 +752,8 @@
   right: 0;
   top: calc(100% + 6px);
   z-index: 40;
-  min-width: 180px;
+  min-width: min(180px, calc(100vw - 40px));
+  max-width: calc(100vw - 32px);
   padding: 6px;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
@@ -784,7 +799,7 @@
 .summary-card {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow: visible;
   background: var(--surface);
   box-shadow: var(--shadow-xs);
 }
@@ -797,6 +812,7 @@
   padding: 14px 20px;
   background: var(--accent-soft);
   border-bottom: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .summary-card__head .file-badge {
@@ -814,9 +830,9 @@
   font-size: 16px;
   font-weight: 650;
   color: var(--accent);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .summary-card__meta {
@@ -825,7 +841,52 @@
   color: var(--text-secondary);
 }
 
-.summary-card__downloads {
+.summary-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: var(--surface-muted);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.summary-card__source {
+  min-width: 0;
+}
+
+.source-link,
+.source-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.source-link {
+  color: var(--accent);
+}
+
+.source-link:hover {
+  color: var(--accent-hover);
+}
+
+.source-link svg,
+.source-note svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.source-note {
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.summary-card__actions {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -860,9 +921,37 @@
   margin-bottom: 12px;
 }
 
+.summary-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.summary-section__head .summary-section__title {
+  margin-bottom: 0;
+}
+
+.notice {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice--warn {
+  background: var(--warning-soft, #fff6e5);
+  color: var(--warning, #95610a);
+  border: 1px solid var(--warning-border, #f2ddb2);
+}
+
 /* Summary rich text */
 
 .summary-content {
+  max-width: var(--reading-width);
   font-family: var(--font-serif);
   font-size: 15.5px;
   line-height: 1.72;
@@ -991,6 +1080,10 @@
   height: 18px;
 }
 
+.doc-info__text {
+  min-width: 0;
+}
+
 .doc-info__label {
   font-size: 12px;
   color: var(--text-tertiary);
@@ -1000,6 +1093,7 @@
   font-size: 13.5px;
   font-weight: 550;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Settings ---------- */
@@ -1268,9 +1362,9 @@
 .file-card__name {
   font-weight: 650;
   font-size: 15px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .file-card__meta {
@@ -1334,9 +1428,63 @@
   max-width: 360px;
   font-size: 13px;
   color: var(--text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.processing__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.processing__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-tertiary);
+}
+
+.processing__step::before {
+  content: "";
+  flex-shrink: 0;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.processing__step--done {
+  color: var(--success);
+}
+
+.processing__step--done::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border-color: var(--success-border);
+  background: var(--success-soft);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.processing__step--current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.processing__step--current::before {
+  border-color: var(--accent);
+  border-top-color: transparent;
+  animation: spin 900ms linear infinite;
 }
 
 /* ---------- Dino mini-game (shown only while processing) ---------- */
@@ -1487,6 +1635,57 @@
   background: var(--surface);
 }
 
+.inline-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.inline-error__icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.inline-error__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.inline-error__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.inline-error__title {
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.inline-error__text {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.inline-error .btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .inline-error {
+    flex-wrap: wrap;
+  }
+
+  .inline-error .btn {
+    width: 100%;
+  }
+}
+
 /* ---------- Boot ---------- */
 
 .boot-state {
@@ -1498,6 +1697,12 @@
   min-height: calc(100dvh - var(--topbar-height));
   color: var(--text-secondary);
   font-size: 15px;
+}
+
+.boot-state__title {
+  font-size: 19px;
+  font-weight: 650;
+  color: var(--text);
 }
 
 /* ---------- Toast ---------- */
@@ -1631,8 +1836,18 @@
     padding: 0 var(--space-3);
   }
 
+  /* Keep the column headers in the accessibility tree on card layouts. */
   .doc-list__head {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   .doc-list__row {
@@ -1645,6 +1860,11 @@
     justify-content: flex-start;
     flex-wrap: wrap;
     margin-top: 2px;
+  }
+
+  .dl-menu__list {
+    right: auto;
+    left: 0;
   }
 
   .doc-cell--date::before {
@@ -1671,12 +1891,23 @@
     flex: 1 1 auto;
   }
 
-  .summary-card__downloads {
+  .summary-card__footer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 16px;
+  }
+
+  .summary-card__actions {
     width: 100%;
   }
 
-  .summary-card__downloads .btn {
+  .summary-card__actions .btn,
+  .summary-card__actions .dl-menu {
     flex: 1 1 auto;
+  }
+
+  .summary-card__actions .dl-menu > summary {
+    width: 100%;
   }
 
   .summary-card__head {
@@ -1704,4 +1935,33 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* =========================================================
+   Правки по чек-листу UX (present.pdf, слайды 7–13, 19–20)
+   ========================================================= */
+
+/* «Лекция.pdf · 2,4 МБ» — точка-разделитель в одну строку */
+.file-card__dot {
+  color: var(--text-tertiary);
+  margin: 0 6px;
+}
+
+/* Подписи настроек словами (слайд 9) */
+.file-stage__settings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14.5px;
+  color: var(--text-secondary);
+}
+
+.settings-label {
+  color: var(--text-tertiary);
+  margin-right: 6px;
+}
+
+/* WCAG AA: поднять контраст .file-badge--txt в тёмных темах (3.7:1 → 6.2:1) */
+[data-theme="dark"] .file-badge--txt {
+  color: #cfd6df;
 }

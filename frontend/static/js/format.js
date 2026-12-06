@@ -113,7 +113,9 @@ export function renderMarkdown(text) {
     if (heading) {
       flushParagraph();
       closeList();
-      const level = heading[1].length;
+      // Summary content sits under the card's own <h2>, so model headings
+      // start one level lower to keep the document outline correct.
+      const level = Math.min(heading[1].length + 1, 6);
       html.push(`<h${level}>${inlineFormat(escapeHtml(heading[2]))}</h${level}>`);
       continue;
     }

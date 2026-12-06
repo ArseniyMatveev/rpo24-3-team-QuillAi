@@ -64,7 +64,6 @@ export class DinoGame {
     this.running = true;
     this.lastTs = 0;
 
-    window.addEventListener('keydown', this._onKey);
     this.raf = requestAnimationFrame(this._loop);
   }
 
@@ -74,14 +73,12 @@ export class DinoGame {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
 
-    window.removeEventListener('keydown', this._onKey);
+    if (this.ctx) this.ctx.clearRect(0, 0, this.width, this.height);
     this._detachCanvas();
 
     if (this.container) this.container.hidden = true;
     const current = document.getElementById('dino-container');
     if (current) current.hidden = true;
-
-    if (this.ctx) this.ctx.clearRect(0, 0, this.width, this.height);
   }
 
   /* ---------- DOM binding (survives view re-renders) ---------- */
@@ -114,14 +111,18 @@ export class DinoGame {
 
   _attachCanvas() {
     if (!this.canvas) return;
+    this.canvas.addEventListener('keydown', this._onKey);
     this.canvas.addEventListener('mousedown', this._onPointer);
     this.canvas.addEventListener('touchstart', this._onTouch, { passive: false });
   }
 
   _detachCanvas() {
     if (!this.canvas) return;
+    this.canvas.removeEventListener('keydown', this._onKey);
     this.canvas.removeEventListener('mousedown', this._onPointer);
     this.canvas.removeEventListener('touchstart', this._onTouch);
+    this.canvas = null;
+    this.ctx = null;
   }
 
   /* ---------- Input ---------- */

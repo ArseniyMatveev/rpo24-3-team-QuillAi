@@ -52,7 +52,13 @@ function humanMessage(status, detail) {
     case 413:
       return 'Файл слишком большой. Выберите документ до 20 МБ.';
     case 422:
-      return 'Не удалось распознать текст в документе.';
+      if (/не найден текст/i.test(raw)) {
+        return 'В документе не найден текст. Выберите другой файл.';
+      }
+      if (/извлечь/i.test(raw)) {
+        return 'Не удалось извлечь текст из документа. Проверьте, что файл не повреждён.';
+      }
+      return 'Не удалось обработать документ. Проверьте файл и попробуйте ещё раз.';
     case 503:
       if (/не успела|60 секунд|таймаут/i.test(raw)) {
         return 'Модель не успела ответить за 60 секунд. Попробуйте ещё раз.';
@@ -105,7 +111,7 @@ export async function downloadSummary(id, format) {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return filename;
 }
 

@@ -31,7 +31,10 @@ const state = {
   theme: 'light',
   palette: 'day',
   model: { status: 'unknown', text: 'Qwen2.5:3B' },
+  modelChecking: false,
   historyLoaded: false,
+  historyLoading: false,
+  historyError: null,
   lastFileAttempt: null,
 };
 
